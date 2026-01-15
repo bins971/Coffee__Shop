@@ -30,7 +30,6 @@ const Navbar = () => {
                 <div className="nav-links desktop-only">
                     <Link to="/" className={location.pathname === '/' ? 'active' : ''}>Home</Link>
                     <Link to="/menu" className={location.pathname === '/menu' ? 'active' : ''}>Menu</Link>
-                    <Link to="/locations" className={location.pathname === '/locations' ? 'active' : ''}>Locations</Link>
                 </div>
 
                 <div className="nav-actions">
@@ -56,7 +55,6 @@ const Navbar = () => {
                 <div className="mobile-menu">
                     <Link to="/" onClick={() => setMobileMenuOpen(false)}>Home</Link>
                     <Link to="/menu" onClick={() => setMobileMenuOpen(false)}>Menu</Link>
-                    <Link to="/locations" onClick={() => setMobileMenuOpen(false)}>Locations</Link>
                 </div>
             )}
         </nav>

@@ -1,9 +1,27 @@
-import React from 'react';
-import { ArrowRight, Star } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowRight, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
 import './Home.css';
 
 const Home = () => {
+    const [bestsellers, setBestsellers] = useState([]);
+    const { addToCart } = useCart();
+
+    useEffect(() => {
+        const fetchBestsellers = async () => {
+            try {
+                const response = await fetch('http://localhost:5000/api/products');
+                const data = await response.json();
+                setBestsellers(data.slice(0, 3));
+            } catch (error) {
+                console.error('Error fetching bestsellers:', error);
+            }
+        };
+
+        fetchBestsellers();
+    }, []);
+
     return (
         <div className="home-page">
             {/* Hero Section */}
@@ -19,13 +37,10 @@ const Home = () => {
                         <Link to="/menu" className="btn btn-primary">
                             Order Now
                         </Link>
-                        <Link to="/story" className="btn btn-outline">
-                            Our Story
-                        </Link>
                     </div>
                 </div>
                 <div className="hero-image">
-                    {/* We'll use a placeholder or decorative background here */}
+                    { }
                 </div>
             </section>
 
@@ -38,15 +53,24 @@ const Home = () => {
                     </div>
 
                     <div className="products-grid">
-                        {[1, 2, 3].map((item) => (
-                            <div key={item} className="product-card">
-                                <div className="product-image-placeholder"></div>
+                        {bestsellers.map((product) => (
+                            <div key={product._id} className="product-card">
+                                <div
+                                    className="product-image-placeholder"
+                                    style={{ backgroundImage: `url(${product.image})`, backgroundColor: 'transparent' }}
+                                ></div>
                                 <div className="product-info">
-                                    <h3>Signature Latte</h3>
-                                    <p>Rich espresso with velvety microfoam</p>
+                                    <h3>{product.name}</h3>
+                                    <p>{product.description}</p>
                                     <div className="product-bottom">
-                                        <span className="price">$4.50</span>
-                                        <button className="add-btn">+</button>
+                                        <span className="price">${product.price.toFixed(2)}</span>
+                                        <button
+                                            className="home-add-btn"
+                                            onClick={() => addToCart(product)}
+                                            disabled={product.stock <= 0 || !product.isActive}
+                                        >
+                                            <Plus size={18} />
+                                        </button>
                                     </div>
                                 </div>
                             </div>

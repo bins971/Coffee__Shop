@@ -1,0 +1,16 @@
+Coffee shop
+
+node server/server.js
+to start backend
+
+npm run dev 
+
+to start frontend
+
+
+http://localhost:5173/aurum-portal
+
+
+Role	    Email			            Password
+Manager     (Admin)	                     admin@aurum.com	admin123
+Staff       	staff@aurum.com	            staff123

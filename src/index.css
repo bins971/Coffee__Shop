@@ -1,9 +1,8 @@
-/* Global Design System */
+
 :root {
-  /* Color Palette */
-  --color-bg-primary: #0f0b09; /* Very dark coffee/black */
-  --color-bg-secondary: #1a1614; /* Slightly lighter */
-  --color-accent-gold: #c6a87c; /* Gold/Bronze */
+  --color-bg-primary: #0f0b09; 
+  --color-bg-secondary: #1a1614; 
+  --color-accent-gold: #c6a87c; 
   --color-text-primary: #f5f5f0;
   --color-text-secondary: #a89f91;
   --color-coffee-dark: #3e2723;

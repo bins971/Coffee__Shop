@@ -7,6 +7,7 @@ export const useCart = () => useContext(CartContext);
 export const CartProvider = ({ children }) => {
     const [cartItems, setCartItems] = useState([]);
     const [isCartOpen, setIsCartOpen] = useState(false);
+    const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
     const [total, setTotal] = useState(0);
 
     useEffect(() => {
@@ -24,7 +25,6 @@ export const CartProvider = ({ children }) => {
             }
             return [...prev, { ...product, quantity: 1 }];
         });
-        setIsCartOpen(true);
     };
 
     const removeFromCart = (productId) => {
@@ -43,15 +43,22 @@ export const CartProvider = ({ children }) => {
 
     const toggleCart = () => setIsCartOpen(!isCartOpen);
 
+    const clearCart = () => {
+        setCartItems([]);
+    };
+
     return (
         <CartContext.Provider value={{
             cartItems,
             isCartOpen,
             setIsCartOpen,
+            isCheckoutOpen,
+            setIsCheckoutOpen,
             addToCart,
             removeFromCart,
             updateQuantity,
             toggleCart,
+            clearCart,
             total
         }}>
             {children}

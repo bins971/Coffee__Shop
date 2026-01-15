@@ -9,7 +9,6 @@
     background-position: center;
     position: relative;
     margin-top: -80px;
-    /* Offset fixed navbar */
     padding-top: 80px;
 }
 
@@ -52,20 +51,7 @@
     gap: 1.5rem;
 }
 
-.btn-outline {
-    padding: 0.75rem 2rem;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: var(--color-text-primary);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-weight: 500;
-    transition: all 0.3s ease;
-}
 
-.btn-outline:hover {
-    border-color: var(--color-accent-gold);
-    color: var(--color-accent-gold);
-}
 
 /* Bestsellers */
 .section-header {
@@ -146,23 +132,31 @@
     font-weight: 600;
 }
 
-.add-btn {
+.home-add-btn {
     background-color: rgba(198, 168, 124, 0.1);
     color: var(--color-accent-gold);
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: all 0.2s ease;
-    font-size: 1.2rem;
+    border: 1px solid rgba(198, 168, 124, 0.2);
 }
 
-.add-btn:hover {
+.home-add-btn:hover {
     background-color: var(--color-accent-gold);
-    color: var(--color-bg-primary);
+}
+
+.home-add-btn:hover svg {
+    color: var(--color-bg-primary) !important;
+}
+
+.home-add-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
 }
 
 @media (max-width: 768px) {

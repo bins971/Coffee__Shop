@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Loader } from 'lucide-react';
+import { Plus, Loader, Info } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import './Menu.css';
 
@@ -73,22 +73,37 @@ const Menu = () => {
                         </div>
 
                         <div className="menu-grid">
-                            {filteredProducts.map(product => (
-                                <div key={product.id} className="menu-card">
-                                    <div className="card-image" style={{ backgroundImage: `url(${product.image})` }}></div>
-                                    <div className="card-details">
-                                        <div className="card-header">
-                                            <h3>{product.name}</h3>
-                                            <span className="card-price">${product.price.toFixed(2)}</span>
+                            {filteredProducts.map(product => {
+                                const isUnavailable = !product.isActive || product.stock <= 0;
+
+                                return (
+                                    <div key={product.id} className={`menu-card ${isUnavailable ? 'unavailable' : ''}`}>
+                                        <div className="card-image" style={{ backgroundImage: `url(${product.image})` }}>
+                                            {isUnavailable && <div className="unavailable-overlay">Unavailable</div>}
                                         </div>
-                                        <p className="card-desc">{product.description}</p>
-                                        <button className="add-to-cart-btn" onClick={() => addToCart(product)}>
-                                            <span>Add to Cart</span>
-                                            <Plus size={18} />
-                                        </button>
+                                        <div className="card-details">
+                                            <div className="card-header">
+                                                <h3>{product.name}</h3>
+                                                <span className="card-price">${product.price.toFixed(2)}</span>
+                                            </div>
+                                            <p className="card-desc">{product.description}</p>
+
+                                            {product.stock > 0 && product.stock < 10 && product.isActive && (
+                                                <p className="low-stock-msg"><Info size={14} /> Only {product.stock} left</p>
+                                            )}
+
+                                            <button
+                                                className="add-to-cart-btn"
+                                                onClick={() => !isUnavailable && addToCart(product)}
+                                                disabled={isUnavailable}
+                                            >
+                                                <span>{isUnavailable ? 'Out of Stock' : 'Add to Cart'}</span>
+                                                {!isUnavailable && <Plus size={18} />}
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     </>
                 )}

@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import Product from './models/Product.js';
+import User from './models/User.js';
 
 const products = [
     {
@@ -80,6 +81,28 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/aurum')
         // Insert new products
         await Product.insertMany(products);
         console.log('Seeded products successfully');
+
+        // Seed Admin User
+        const adminEmail = process.env.ADMIN_EMAIL || 'admin@aurum.com';
+        const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+        await User.deleteMany({ email: adminEmail });
+        await User.create({
+            email: adminEmail,
+            password: adminPassword,
+            role: 'admin'
+        });
+        console.log(`Seeded Admin User: ${adminEmail}`);
+
+        // Seed Staff User
+        const staffEmail = process.env.STAFF_EMAIL || 'staff@aurum.com';
+        const staffPassword = process.env.STAFF_PASSWORD || 'staff123';
+        await User.deleteMany({ email: staffEmail });
+        await User.create({
+            email: staffEmail,
+            password: staffPassword,
+            role: 'staff'
+        });
+        console.log(`Seeded Staff User: ${staffEmail}`);
 
         mongoose.connection.close();
     })

@@ -1,0 +1,163 @@
+.receipt-page {
+    padding: 120px 0 60px;
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.loading-state,
+.error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    text-align: center;
+}
+
+.receipt-card {
+    background-color: white;
+    color: #1a1614;
+    padding: 3rem;
+    border-radius: 4px;
+    max-width: 500px;
+    margin: 0 auto;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.receipt-card::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+    width: 100%;
+    height: 20px;
+    background:
+        linear-gradient(135deg, white 10px, transparent 0) 0 0,
+        linear-gradient(225deg, white 10px, transparent 0) 0 0;
+    background-size: 20px 20px;
+    background-position: top center;
+    background-repeat: repeat-x;
+}
+
+.receipt-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    border-bottom: 2px dashed #ccc;
+    padding-bottom: 2rem;
+}
+
+.success-icon {
+    color: #2e7d32;
+    margin-bottom: 1rem;
+}
+
+.receipt-header h1 {
+    color: #1a1614;
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.receipt-details {
+    margin-bottom: 2rem;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+}
+
+.mono {
+    font-family: monospace;
+    font-weight: bold;
+}
+
+.receipt-items {
+    margin-bottom: 2rem;
+    border-bottom: 2px solid #1a1614;
+    padding-bottom: 1rem;
+}
+
+.receipt-items h3 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    color: #1a1614;
+}
+
+.receipt-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.item-info {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.item-qty {
+    font-weight: bold;
+}
+
+.receipt-total {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 2.5rem;
+    color: #1a1614;
+}
+
+.receipt-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.receipt-actions .btn {
+    border-color: #1a1614;
+    color: #1a1614;
+}
+
+.receipt-actions .btn-primary {
+    background-color: #1a1614;
+    color: white;
+}
+
+.receipt-actions .btn-primary:hover {
+    background-color: #3e2723;
+}
+
+.receipt-actions .btn-outline:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: #1a1614;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .receipt-card,
+    .receipt-card * {
+        visibility: visible;
+    }
+
+    .receipt-card {
+        position: absolute;
+        left: 0;
+        top: 0;
+        box-shadow: none;
+        width: 100%;
+        margin: 0;
+    }
+
+    .receipt-actions {
+        display: none;
+    }
+}
