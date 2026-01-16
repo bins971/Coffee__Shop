@@ -1,0 +1,150 @@
+.custom-modal-content {
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-accent-gold);
+    border-radius: 12px;
+    padding: 2rem;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9);
+    animation: modalPop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.custom-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 1rem;
+}
+
+.custom-modal-header h2 {
+    font-size: 1.5rem;
+    color: var(--color-accent-gold);
+    margin-bottom: 0.25rem;
+}
+
+.custom-modal-header p {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+}
+
+.custom-section {
+    margin-bottom: 2rem;
+}
+
+.custom-section h3 {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+    color: var(--color-text-primary);
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 0.75rem;
+}
+
+.option-card {
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 0.75rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.option-card:hover {
+    border-color: rgba(198, 168, 124, 0.3);
+}
+
+.option-card.active {
+    background-color: rgba(198, 168, 124, 0.1);
+    border-color: var(--color-accent-gold);
+}
+
+.option-card span {
+    font-size: 0.85rem;
+    display: block;
+}
+
+.option-card small {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--color-text-secondary);
+    margin-top: 0.25rem;
+}
+
+.extras-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.extra-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.extra-item.active {
+    border-color: var(--color-accent-gold);
+    background-color: rgba(198, 168, 124, 0.1);
+}
+
+.extra-item input {
+    accent-color: var(--color-accent-gold);
+}
+
+.extra-info {
+    flex: 1;
+}
+
+.extra-info span {
+    font-size: 0.9rem;
+}
+
+.extra-price {
+    font-size: 0.85rem;
+    color: var(--color-accent-gold);
+}
+
+.custom-footer {
+    position: sticky;
+    bottom: -2rem;
+    background-color: var(--color-bg-secondary);
+    padding: 1.5rem 0 0 0;
+    margin-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.add-to-bag-custom {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+@keyframes modalPop {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}

@@ -17,23 +17,29 @@ export const CartProvider = ({ children }) => {
 
     const addToCart = (product) => {
         setCartItems(prev => {
-            const existing = prev.find(item => item.id === product.id);
+            // Generate a unique ID for the item based on its ID and customizations
+            const customizationKey = product.customizations
+                ? JSON.stringify(product.customizations)
+                : '';
+            const uniqueId = `${product.id}-${customizationKey}`;
+
+            const existing = prev.find(item => item.cartId === uniqueId);
             if (existing) {
                 return prev.map(item =>
-                    item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+                    item.cartId === uniqueId ? { ...item, quantity: item.quantity + 1 } : item
                 );
             }
-            return [...prev, { ...product, quantity: 1 }];
+            return [...prev, { ...product, cartId: uniqueId, quantity: 1 }];
         });
     };
 
-    const removeFromCart = (productId) => {
-        setCartItems(prev => prev.filter(item => item.id !== productId));
+    const removeFromCart = (cartId) => {
+        setCartItems(prev => prev.filter(item => item.cartId !== cartId));
     };
 
-    const updateQuantity = (productId, change) => {
+    const updateQuantity = (cartId, change) => {
         setCartItems(prev => prev.map(item => {
-            if (item.id === productId) {
+            if (item.cartId === cartId) {
                 const newQuantity = Math.max(0, item.quantity + change);
                 return { ...item, quantity: newQuantity };
             }

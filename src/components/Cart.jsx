@@ -40,14 +40,25 @@ const Cart = () => {
                                         <div className="cart-item-image" style={{ backgroundImage: `url(${item.image})` }}></div>
                                         <div className="cart-item-details">
                                             <h4>{item.name}</h4>
+                                            {item.customizations && (
+                                                <div className="cart-item-customs">
+                                                    <span>{item.customizations.size}</span>
+                                                    <span>• {item.customizations.sugar} Sugar</span>
+                                                    {item.customizations.ice && <span>• {item.customizations.ice} Ice</span>}
+                                                    <span>• {item.customizations.milk}</span>
+                                                    {item.customizations.extras?.length > 0 && (
+                                                        <span>• {item.customizations.extras.join(', ')}</span>
+                                                    )}
+                                                </div>
+                                            )}
                                             <p className="cart-item-price">${item.price.toFixed(2)}</p>
                                             <div className="cart-item-controls">
-                                                <button onClick={() => updateQuantity(item.id, -1)}><Minus size={14} /></button>
+                                                <button onClick={() => updateQuantity(item.cartId, -1)}><Minus size={14} /></button>
                                                 <span>{item.quantity}</span>
-                                                <button onClick={() => updateQuantity(item.id, 1)}><Plus size={14} /></button>
+                                                <button onClick={() => updateQuantity(item.cartId, 1)}><Plus size={14} /></button>
                                             </div>
                                         </div>
-                                        <button className="remove-item-btn" onClick={() => removeFromCart(item.id)}>
+                                        <button className="remove-item-btn" onClick={() => removeFromCart(item.cartId)}>
                                             <Trash2 size={18} />
                                         </button>
                                     </div>

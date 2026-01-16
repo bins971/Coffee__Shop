@@ -19,6 +19,10 @@
     padding: 3rem;
     width: 90%;
     max-width: 480px;
+    max-height: 90vh;
+    /* Ensure it fits vertically */
+    overflow-y: auto;
+    /* Allow scrolling if content is too tall */
     position: relative;
     box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9);
     animation: modalPop 0.4s cubic-bezier(0.16, 1, 0.3, 1);

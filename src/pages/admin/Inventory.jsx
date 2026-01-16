@@ -98,6 +98,18 @@ const Inventory = () => {
             });
 
             if (response.ok) {
+                // Update local state
+                setProducts(prev => prev.map(p => {
+                    if (p._id === id) {
+                        return {
+                            ...p,
+                            stock: Number(stock),
+                            isActive: isActive
+                        };
+                    }
+                    return p;
+                }));
+
                 setSaveStatus({ ...saveStatus, [id]: 'success' });
                 setTimeout(() => setSaveStatus(prev => ({ ...prev, [id]: null })), 2000);
             } else {
@@ -239,7 +251,7 @@ const Inventory = () => {
                                     <td>
                                         <select
                                             className="status-select"
-                                            defaultValue={product.isActive}
+                                            defaultValue={String(product.isActive)}
                                             onChange={(e) => product.tempActive = (e.target.value === 'true')}
                                         >
                                             <option value="true">Active</option>

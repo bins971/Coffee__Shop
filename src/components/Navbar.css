@@ -119,22 +119,45 @@
     }
 
     .mobile-menu {
-        position: absolute;
-        top: 100%;
+        position: fixed;
+        top: 70px;
         left: 0;
         width: 100%;
+        height: calc(100vh - 70px);
         background-color: var(--color-bg-primary);
-        border-top: var(--glass-border);
         padding: 2rem;
         display: flex;
         flex-direction: column;
-        gap: 1.5rem;
+        gap: 2rem;
         align-items: center;
+        justify-content: center;
+        transform: translateY(-100%);
+        opacity: 0;
+        transition: all 0.3s ease-in-out;
+        z-index: 999;
+    }
+
+    /* When the menu is actually active/rendered by React, we might rely on the class or just the presence. 
+       Since the JSX conditionally renders it, we don't need transform/opacity hiding for 'closed' state if it unmounts.
+       However, if we want animation, we should probably keep it mounted or use a class.
+       For now, let's just make sure it looks good when present. 
+    */
+    .mobile-menu {
+        transform: none;
+        opacity: 1;
+        background: rgba(15, 11, 9, 0.95);
+        backdrop-filter: blur(10px);
     }
 
     .mobile-menu a {
-        font-size: 1.2rem;
+        font-size: 1.5rem;
         text-transform: uppercase;
-        letter-spacing: 1px;
+        letter-spacing: 2px;
+        font-weight: 700;
+        color: var(--color-text-primary);
+    }
+
+    .mobile-menu a:hover {
+        color: var(--color-accent-gold);
     }
 }

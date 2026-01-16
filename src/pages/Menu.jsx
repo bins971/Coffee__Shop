@@ -3,16 +3,20 @@ import { Plus, Loader, Info } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import './Menu.css';
 
+import CustomizationModal from '../components/CustomizationModal';
+
 const Menu = () => {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState('all');
+    const [selectedProduct, setSelectedProduct] = useState(null);
+    const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
     const { addToCart } = useCart();
 
     useEffect(() => {
         const fetchProducts = async () => {
             try {
-                const response = await fetch('http://localhost:5000/api/products');
+                const response = await fetch('http://localhost:5000/api/products', { cache: 'no-store' });
                 const data = await response.json();
                 setProducts(data);
                 setLoading(false);
@@ -24,6 +28,15 @@ const Menu = () => {
 
         fetchProducts();
     }, []);
+
+    const handleAddClick = (product) => {
+        if (product.category === 'hot' || product.category === 'iced') {
+            setSelectedProduct(product);
+            setIsCustomModalOpen(true);
+        } else {
+            addToCart(product);
+        }
+    };
 
     const filteredProducts = filter === 'all'
         ? products
@@ -94,7 +107,7 @@ const Menu = () => {
 
                                             <button
                                                 className="add-to-cart-btn"
-                                                onClick={() => !isUnavailable && addToCart(product)}
+                                                onClick={() => !isUnavailable && handleAddClick(product)}
                                                 disabled={isUnavailable}
                                             >
                                                 <span>{isUnavailable ? 'Out of Stock' : 'Add to Cart'}</span>
@@ -108,6 +121,13 @@ const Menu = () => {
                     </>
                 )}
             </div>
+
+            <CustomizationModal
+                product={selectedProduct}
+                isOpen={isCustomModalOpen}
+                onClose={() => setIsCustomModalOpen(false)}
+                onAdd={addToCart}
+            />
         </div>
     );
 };

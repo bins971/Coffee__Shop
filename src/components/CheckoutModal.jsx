@@ -28,7 +28,8 @@ const CheckoutModal = ({ isOpen, onClose }) => {
                     name: item.name,
                     price: item.price,
                     quantity: item.quantity,
-                    image: item.image
+                    image: item.image,
+                    customizations: item.customizations
                 })),
                 totalAmount: total
             };
@@ -53,8 +54,8 @@ const CheckoutModal = ({ isOpen, onClose }) => {
 
             // Clean up cart and modal
             setIsCartOpen(false);
-            clearCart(); 
-            onClose(); 
+            clearCart();
+            onClose();
 
             navigate(`/order/${data._id}`);
 

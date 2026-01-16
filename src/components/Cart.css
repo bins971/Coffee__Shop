@@ -110,6 +110,18 @@
     margin-bottom: 0.5rem;
 }
 
+.cart-item-customs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.cart-item-customs span {
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+}
+
 .cart-item-controls {
     display: flex;
     align-items: center;

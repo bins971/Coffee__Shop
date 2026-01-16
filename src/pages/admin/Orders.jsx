@@ -10,6 +10,10 @@ const Orders = () => {
     const navigate = useNavigate();
     const userInfo = JSON.parse(localStorage.getItem('userInfo'));
 
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const limit = 20;
+
     useEffect(() => {
         if (!userInfo) {
             navigate('/aurum-portal');
@@ -20,15 +24,20 @@ const Orders = () => {
         // Auto-poll every 10 seconds
         const interval = setInterval(fetchOrders, 10000);
         return () => clearInterval(interval);
-    }, [navigate]);
+    }, [navigate, page, activeTab]); // Re-fetch when page or tab changes
 
     const fetchOrders = async () => {
         try {
-            const response = await fetch('http://localhost:5000/api/orders');
+            const status = activeTab === 'active' ? 'pending' : 'completed,cancelled';
+            const response = await fetch(`http://localhost:5000/api/orders?page=${page}&limit=${limit}&status=${status}`);
             const data = await response.json();
-            console.log('Fetched Orders:', data);
-            // Filter only pending or recent completed orders for the kitchen view
-            setOrders(data);
+
+            if (response.ok) {
+                setOrders(data.orders || []);
+                setTotalPages(data.totalPages || 1);
+            } else {
+                console.error('Failed to fetch orders:', data.message);
+            }
         } catch (error) {
             console.error('Error fetching orders:', error);
         } finally {
@@ -59,9 +68,6 @@ const Orders = () => {
 
     if (loading) return <div className="admin-loading">Loading Orders...</div>;
 
-    const pendingOrders = orders.filter(o => o.status === 'pending');
-    const historyOrders = orders.filter(o => o.status !== 'pending');
-
     return (
         <div className="dashboard-container">
             <aside className="admin-sidebar">
@@ -89,13 +95,13 @@ const Orders = () => {
                     <div className="tab-controls">
                         <button
                             className={`tab-btn ${activeTab === 'active' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('active')}
+                            onClick={() => { setActiveTab('active'); setPage(1); }}
                         >
-                            Active Orders ({pendingOrders.length})
+                            Active Orders
                         </button>
                         <button
                             className={`tab-btn ${activeTab === 'history' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('history')}
+                            onClick={() => { setActiveTab('history'); setPage(1); }}
                         >
                             Order History
                         </button>
@@ -103,13 +109,13 @@ const Orders = () => {
                 </header>
 
                 <div className="orders-grid">
-                    {(activeTab === 'active' ? pendingOrders : historyOrders).length === 0 ? (
+                    {orders.length === 0 ? (
                         <div className="no-orders text-center">
                             <Clock size={48} />
                             <p>{activeTab === 'active' ? "Everything is clear!" : "No history yet."}</p>
                         </div>
                     ) : (
-                        (activeTab === 'active' ? pendingOrders : historyOrders).map(order => (
+                        orders.map(order => (
                             <div key={order._id} className={`order-card ${order.status}`}>
                                 <div className="order-card-header">
                                     <span className="order-id">#{order._id.slice(-5).toUpperCase()}</span>
@@ -127,8 +133,30 @@ const Orders = () => {
                                 <div className="order-items">
                                     {order.items.map((item, idx) => (
                                         <div key={idx} className="item-row">
-                                            <span className="qty">{item.quantity}x</span>
-                                            <span className="name">{item.name}</span>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+                                                <div>
+                                                    <span className="qty">{item.quantity}x </span>
+                                                    <span className="name">{item.name}</span>
+                                                </div>
+                                            </div>
+                                            {item.customizations && (
+                                                <div className="item-customs" style={{
+                                                    fontSize: '0.8rem',
+                                                    color: 'var(--color-accent-gold)',
+                                                    padding: '0.4rem 0.8rem',
+                                                    marginTop: '0.4rem',
+                                                    background: 'rgba(198, 168, 124, 0.05)',
+                                                    borderRadius: '4px',
+                                                    borderLeft: '2px solid var(--color-accent-gold)'
+                                                }}>
+                                                    <strong>{item.customizations.size || 'Standard'}</strong> • {item.customizations.sugar || 'Standard'} Sugar • {item.customizations.ice ? `${item.customizations.ice} Ice • ` : ''}{item.customizations.milk || 'Default'}
+                                                    {item.customizations.extras?.length > 0 && (
+                                                        <div style={{ marginTop: '0.2rem', opacity: 0.8 }}>
+                                                            Extras: {item.customizations.extras.join(', ')}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
                                         </div>
                                     ))}
                                 </div>
@@ -147,6 +175,30 @@ const Orders = () => {
                         ))
                     )}
                 </div>
+
+                {totalPages > 1 && (
+                    <div className="pagination-controls" style={{ marginTop: '2rem', display: 'flex', gap: '1rem', justifyContent: 'center' }}>
+                        <button
+                            className="btn btn-primary"
+                            disabled={page === 1}
+                            onClick={() => setPage(p => Math.max(1, p - 1))}
+                            style={{ opacity: page === 1 ? 0.5 : 1 }}
+                        >
+                            Previous
+                        </button>
+                        <span style={{ alignSelf: 'center', color: 'var(--color-text-secondary)' }}>
+                            Page {page} of {totalPages}
+                        </span>
+                        <button
+                            className="btn btn-primary"
+                            disabled={page === totalPages}
+                            onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                            style={{ opacity: page === totalPages ? 0.5 : 1 }}
+                        >
+                            Next
+                        </button>
+                    </div>
+                )}
             </main>
         </div>
     );

@@ -9,6 +9,7 @@ router.post('/', async (req, res) => {
     try {
         const { customerName, customerEmail, items, totalAmount, isPos } = req.body;
         console.log('Incoming Order Request:', { customerName, customerEmail, itemsCount: items?.length, totalAmount, isPos });
+        console.log('First Item Customizations:', JSON.stringify(items[0]?.customizations, null, 2));
 
         if (!items || items.length === 0) {
             return res.status(400).json({ message: 'Cart is empty' });
@@ -60,11 +61,36 @@ router.post('/', async (req, res) => {
     }
 });
 
-// GET All Orders (Kitchen Display / Staff)
+// GET All Orders with Pagination & Filtering
 router.get('/', async (req, res) => {
     try {
-        const orders = await Order.find().sort({ createdAt: -1 });
-        res.json(orders);
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 20;
+        const status = req.query.status; // 'pending', 'completed', 'cancelled' or comma separated
+
+        const query = {};
+        if (status) {
+            if (status.includes(',')) {
+                query.status = { $in: status.split(',') };
+            } else {
+                query.status = status;
+            }
+        }
+
+        const skip = (page - 1) * limit;
+
+        const totalOrders = await Order.countDocuments(query);
+        const orders = await Order.find(query)
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
+
+        res.json({
+            orders,
+            totalPages: Math.ceil(totalOrders / limit),
+            currentPage: page,
+            totalOrders
+        });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

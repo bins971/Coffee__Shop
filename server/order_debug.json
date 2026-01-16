@@ -1,0 +1,23 @@
+{
+  "_id": "69698fe6646d3a7b705d1121",
+  "customerName": "Customer 1",
+  "customerEmail": "customer1@example.com",
+  "items": [
+    {
+      "customizations": {
+        "extras": []
+      },
+      "productId": 1,
+      "name": "Espresso",
+      "price": 3.5,
+      "quantity": 1,
+      "image": "url",
+      "_id": "69698fe6646d3a7b705d1122"
+    }
+  ],
+  "totalAmount": 3.5,
+  "status": "pending",
+  "createdAt": "2026-01-16T00:09:58.291Z",
+  "__v": 0,
+  "updatedAt": "2026-01-16T01:09:58.318Z"
+}
