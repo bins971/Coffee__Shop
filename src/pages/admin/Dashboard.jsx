@@ -113,7 +113,7 @@ const AdminDashboard = () => {
                         <div className="alert-list">
                             {stats?.lowStock?.length > 0 ? (
                                 stats.lowStock.map(product => (
-                                    <div key={product._id} className="alert-item">
+                                    <div key={product.id} className="alert-item">
                                         <div className="alert-info">
                                             <strong>{product.name}</strong>
                                             <span>Only {product.stock} units left</span>

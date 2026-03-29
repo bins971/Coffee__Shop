@@ -1,6 +1,7 @@
 import express from 'express';
-import Order from '../models/Order.js';
-import Product from '../models/Product.js';
+import { db } from '../db/index.js';
+import { orders, products } from '../db/schema.js';
+import { eq, sql, desc, and, inArray } from 'drizzle-orm';
 
 const router = express.Router();
 
@@ -8,53 +9,49 @@ const router = express.Router();
 router.post('/', async (req, res) => {
     try {
         const { customerName, customerEmail, items, totalAmount, isPos } = req.body;
-        console.log('Incoming Order Request:', { customerName, customerEmail, itemsCount: items?.length, totalAmount, isPos });
-        console.log('First Item Customizations:', JSON.stringify(items[0]?.customizations, null, 2));
-
+        
         if (!items || items.length === 0) {
             return res.status(400).json({ message: 'Cart is empty' });
         }
 
-        // 1. Validate Stock first
-        for (const item of items) {
-            console.log('Validating Stock for Product ID:', item.productId);
-            const product = await Product.findOne({ id: Number(item.productId) });
+        const result = await db.transaction(async (tx) => {
+            // 1. Validate Stock first
+            for (const item of items) {
+                const [product] = await tx.select()
+                    .from(products)
+                    .where(eq(products.id, item.productId))
+                    .limit(1);
 
-            if (!product) {
-                console.log('Product not found for ID:', item.productId);
-                return res.status(400).json({ message: `Product ${item.name} not found.` });
+                if (!product) {
+                    throw new Error(`Product ${item.name} not found.`);
+                }
+
+                if (!product.isActive || product.stock < item.quantity) {
+                    throw new Error(`Insufficient stock for ${item.name}. Available: ${product.stock}`);
+                }
             }
 
-            if (!product.isActive || product.stock < item.quantity) {
-                console.log('Insufficient stock or inactive:', product.name, 'Stock:', product.stock);
-                return res.status(400).json({
-                    message: `Insufficient stock for ${item.name}. Available: ${product.stock}`
-                });
+            // 2. Decrement Stock
+            for (const item of items) {
+                await tx.update(products)
+                    .set({ stock: sql`${products.stock} - ${item.quantity}` })
+                    .where(eq(products.id, item.productId));
             }
-        }
 
-        // 2. Decrement Stock
-        for (const item of items) {
-            await Product.findOneAndUpdate(
-                { id: Number(item.productId) },
-                { $inc: { stock: -item.quantity } }
-            );
-        }
+            const orderStatus = isPos === true ? 'completed' : 'pending';
 
-        const orderStatus = isPos === true ? 'completed' : 'pending';
-        console.log('Assigning Status:', orderStatus, 'based on isPos:', isPos);
+            const [newOrder] = await tx.insert(orders).values({
+                customerName,
+                customerEmail,
+                items,
+                totalAmount,
+                status: orderStatus
+            }).returning();
 
-        const newOrder = new Order({
-            customerName,
-            customerEmail,
-            items,
-            totalAmount,
-            status: orderStatus
+            return newOrder;
         });
 
-        const savedOrder = await newOrder.save();
-        console.log('Order Saved Successfully:', savedOrder._id);
-        res.status(201).json(savedOrder);
+        res.status(201).json(result);
     } catch (error) {
         console.error('Order Route Error:', error.message);
         res.status(400).json({ message: error.message });
@@ -66,32 +63,37 @@ router.get('/', async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 20;
-        const status = req.query.status; // 'pending', 'completed', 'cancelled' or comma separated
+        const status = req.query.status;
 
-        const query = {};
+        const skip = (page - 1) * limit;
+        
+        let whereClause = undefined;
         if (status) {
             if (status.includes(',')) {
-                query.status = { $in: status.split(',') };
+                whereClause = inArray(orders.status, status.split(','));
             } else {
-                query.status = status;
+                whereClause = eq(orders.status, status);
             }
         }
 
-        const skip = (page - 1) * limit;
+        const [countResult] = await db.select({ count: sql`count(*)` }).from(orders).where(whereClause);
+        const totalOrders = parseInt(countResult.count);
 
-        const totalOrders = await Order.countDocuments(query);
-        const orders = await Order.find(query)
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(limit);
+        const allOrders = await db.select()
+            .from(orders)
+            .where(whereClause)
+            .orderBy(desc(orders.createdAt))
+            .limit(limit)
+            .offset(skip);
 
         res.json({
-            orders,
+            orders: allOrders,
             totalPages: Math.ceil(totalOrders / limit),
             currentPage: page,
             totalOrders
         });
     } catch (error) {
+        console.error('Error fetching orders:', error);
         res.status(500).json({ message: error.message });
     }
 });
@@ -100,21 +102,22 @@ router.get('/', async (req, res) => {
 router.patch('/:id/status', async (req, res) => {
     try {
         const { status } = req.body;
+        const orderId = parseInt(req.params.id);
+        
         if (!['pending', 'completed', 'cancelled'].includes(status)) {
             return res.status(400).json({ message: 'Invalid status' });
         }
 
-        const order = await Order.findByIdAndUpdate(
-            req.params.id,
-            { status },
-            { new: true }
-        );
+        const [updatedOrder] = await db.update(orders)
+            .set({ status })
+            .where(eq(orders.id, orderId))
+            .returning();
 
-        if (!order) {
+        if (!updatedOrder) {
             return res.status(404).json({ message: 'Order not found' });
         }
 
-        res.json(order);
+        res.json(updatedOrder);
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
@@ -123,32 +126,40 @@ router.patch('/:id/status', async (req, res) => {
 // GET Analytics Stats
 router.get('/admin/stats', async (req, res) => {
     try {
-        const totalSales = await Order.aggregate([
-            { $match: { status: 'completed' } },
-            { $group: { _id: null, total: { $sum: '$totalAmount' }, count: { $sum: 1 } } }
-        ]);
+        // Total Sales (Completed only)
+        const [totalSales] = await db.select({
+            total: sql`sum(${orders.totalAmount})`,
+            count: sql`count(*)`
+        })
+        .from(orders)
+        .where(eq(orders.status, 'completed'));
 
-        const salesByDay = await Order.aggregate([
-            { $match: { status: 'completed' } },
-            {
-                $group: {
-                    _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
-                    amount: { $sum: "$totalAmount" }
-                }
-            },
-            { $sort: { _id: 1 } },
-            { $limit: 7 }
-        ]);
+        // Sales by Day (Last 7 days)
+        const salesByDayResult = await db.select({
+            date: sql`to_char(${orders.createdAt}, 'YYYY-MM-DD')`,
+            amount: sql`sum(${orders.totalAmount})`
+        })
+        .from(orders)
+        .where(eq(orders.status, 'completed'))
+        .groupBy(sql`to_char(${orders.createdAt}, 'YYYY-MM-DD')`)
+        .orderBy(sql`to_char(${orders.createdAt}, 'YYYY-MM-DD')`)
+        .limit(7);
 
         // Low Stock Alerts
-        const lowStockProducts = await Product.find({ stock: { $lt: 10 }, isActive: true });
+        const lowStockProducts = await db.select()
+            .from(products)
+            .where(and(sql`${products.stock} < 10`, eq(products.isActive, true)));
 
         res.json({
-            summary: totalSales[0] || { total: 0, count: 0 },
-            chartData: salesByDay.map(day => ({ date: day._id, amount: day.amount })),
+            summary: {
+                total: parseInt(totalSales?.total || 0),
+                count: parseInt(totalSales?.count || 0)
+            },
+            chartData: salesByDayResult.map(day => ({ date: day.date, amount: parseInt(day.amount) })),
             lowStock: lowStockProducts
         });
     } catch (error) {
+        console.error('Analytics stats error:', error);
         res.status(500).json({ message: error.message });
     }
 });
@@ -156,7 +167,9 @@ router.get('/admin/stats', async (req, res) => {
 // GET Order by ID
 router.get('/:id', async (req, res) => {
     try {
-        const order = await Order.findById(req.params.id);
+        const orderId = parseInt(req.params.id);
+        const [order] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
+        
         if (order) {
             res.json(order);
         } else {

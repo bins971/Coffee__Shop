@@ -100,7 +100,7 @@ const Inventory = () => {
             if (response.ok) {
                 // Update local state
                 setProducts(prev => prev.map(p => {
-                    if (p._id === id) {
+                    if (p.id === id) {
                         return {
                             ...p,
                             stock: Number(stock),
@@ -232,7 +232,7 @@ const Inventory = () => {
                         </thead>
                         <tbody>
                             {products.map(product => (
-                                <tr key={product._id}>
+                                <tr key={product.id}>
                                     <td>
                                         <div className="product-cell">
                                             <div className="prod-thumb" style={{ backgroundImage: `url(${product.image})` }}></div>
@@ -261,21 +261,21 @@ const Inventory = () => {
                                     <td>
                                         <div style={{ display: 'flex', gap: '0.5rem' }}>
                                             <button
-                                                className={`save-btn ${saveStatus[product._id]}`}
+                                                className={`save-btn ${saveStatus[product.id]}`}
                                                 onClick={() => updateProduct(
-                                                    product._id,
+                                                    product.id,
                                                     product.tempStock ?? product.stock,
                                                     product.tempActive ?? product.isActive
                                                 )}
                                             >
-                                                {saveStatus[product._id] === 'saving' ? '...' :
-                                                    saveStatus[product._id] === 'success' ? <CheckCircle2 size={18} /> :
-                                                        saveStatus[product._id] === 'error' ? <XCircle size={18} /> :
+                                                {saveStatus[product.id] === 'saving' ? '...' :
+                                                    saveStatus[product.id] === 'success' ? <CheckCircle2 size={18} /> :
+                                                        saveStatus[product.id] === 'error' ? <XCircle size={18} /> :
                                                             <><Save size={18} /> Save</>}
                                             </button>
                                             <button
                                                 className="delete-item-btn"
-                                                onClick={() => deleteProduct(product._id, product.name)}
+                                                onClick={() => deleteProduct(product.id, product.name)}
                                                 title="Remove Product"
                                             >
                                                 <Trash2 size={18} />

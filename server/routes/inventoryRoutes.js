@@ -1,7 +1,9 @@
 import express from 'express';
 import multer from 'multer';
 import path from 'path';
-import Product from '../models/Product.js';
+import { db } from '../db/index.js';
+import { products } from '../db/schema.js';
+import { eq, desc, asc } from 'drizzle-orm';
 
 const router = express.Router();
 
@@ -35,9 +37,10 @@ const upload = multer({
 // GET all products with stock
 router.get('/', async (req, res) => {
     try {
-        const products = await Product.find({}).sort({ name: 1 });
-        res.json(products);
+        const allProducts = await db.select().from(products).orderBy(asc(products.name));
+        res.json(allProducts);
     } catch (error) {
+        console.error('Error fetching inventory:', error);
         res.status(500).json({ message: error.message });
     }
 });
@@ -50,7 +53,9 @@ router.post('/upload', upload.single('image'), (req, res) => {
         }
 
         // Return the URL path to access the uploaded image
-        const imageUrl = `http://localhost:5000/uploads/${req.file.filename}`;
+        // Use environment variable PORT if available
+        const PORT = process.env.PORT || 5000;
+        const imageUrl = `http://localhost:${PORT}/uploads/${req.file.filename}`;
         res.json({ imageUrl });
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -62,24 +67,19 @@ router.post('/', async (req, res) => {
     try {
         const { name, description, price, category, image, stock, isActive } = req.body;
 
-        // Find highest numeric ID and increment
-        const lastProduct = await Product.findOne().sort({ id: -1 });
-        const nextId = lastProduct ? lastProduct.id + 1 : 1;
-
-        const newProduct = new Product({
-            id: nextId,
+        const [newProduct] = await db.insert(products).values({
             name,
             description,
-            price,
+            price: Number(price),
             category,
             image,
             stock: Number(stock),
             isActive: isActive === undefined ? true : isActive
-        });
+        }).returning();
 
-        const savedProduct = await newProduct.save();
-        res.status(201).json(savedProduct);
+        res.status(201).json(newProduct);
     } catch (error) {
+        console.error('Error creating product:', error);
         res.status(400).json({ message: error.message });
     }
 });
@@ -88,18 +88,23 @@ router.post('/', async (req, res) => {
 router.put('/:id', async (req, res) => {
     try {
         const { stock, isActive } = req.body;
-        const product = await Product.findByIdAndUpdate(
-            req.params.id,
-            { stock, isActive },
-            { new: true }
-        );
+        const productId = parseInt(req.params.id);
 
-        if (product) {
-            res.json(product);
+        const [updatedProduct] = await db.update(products)
+            .set({ 
+                stock: stock !== undefined ? Number(stock) : undefined, 
+                isActive 
+            })
+            .where(eq(products.id, productId))
+            .returning();
+
+        if (updatedProduct) {
+            res.json(updatedProduct);
         } else {
             res.status(404).json({ message: 'Product not found' });
         }
     } catch (error) {
+        console.error('Error updating product:', error);
         res.status(400).json({ message: error.message });
     }
 });
@@ -107,13 +112,18 @@ router.put('/:id', async (req, res) => {
 // DELETE product
 router.delete('/:id', async (req, res) => {
     try {
-        const product = await Product.findByIdAndDelete(req.params.id);
-        if (product) {
+        const productId = parseInt(req.params.id);
+        const [deletedProduct] = await db.delete(products)
+            .where(eq(products.id, productId))
+            .returning();
+
+        if (deletedProduct) {
             res.json({ message: 'Product removed successfully' });
         } else {
             res.status(404).json({ message: 'Product not found' });
         }
     } catch (error) {
+        console.error('Error deleting product:', error);
         res.status(500).json({ message: error.message });
     }
 });

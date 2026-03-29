@@ -116,9 +116,9 @@ const Orders = () => {
                         </div>
                     ) : (
                         orders.map(order => (
-                            <div key={order._id} className={`order-card ${order.status}`}>
+                            <div key={order.id} className={`order-card ${order.status}`}>
                                 <div className="order-card-header">
-                                    <span className="order-id">#{order._id.slice(-5).toUpperCase()}</span>
+                                    <span className="order-id">#{String(order.id).padStart(5, '0')}</span>
                                     <span className="order-time">{new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                 </div>
 
@@ -165,7 +165,7 @@ const Orders = () => {
                                     <div className="order-actions">
                                         <button
                                             className="complete-btn"
-                                            onClick={() => updateStatus(order._id, 'completed')}
+                                            onClick={() => updateStatus(order.id, 'completed')}
                                         >
                                             <CheckCircle size={18} /> Mark Complete
                                         </button>

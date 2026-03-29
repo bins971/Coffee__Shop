@@ -1,9 +1,9 @@
 import 'dotenv/config';
 import express from 'express';
-import mongoose from 'mongoose';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { db } from './db/index.js';
 import productRoutes from './routes/productRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import authRoutes from './routes/authRoutes.js';
@@ -12,10 +12,10 @@ import inventoryRoutes from './routes/inventoryRoutes.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-console.log('--- Server Starting ---');
+console.log('--- Server Starting (PostgreSQL Mode) ---');
 console.log('Mode:', process.env.NODE_ENV);
 console.log('Port:', process.env.PORT || 5000);
-console.log('MongoDB URI exists:', !!process.env.MONGODB_URI);
+console.log('Database URL exists:', !!process.env.DATABASE_URL);
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -24,6 +24,8 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static('server/uploads'));
+
+// Request Logger
 app.use((req, res, next) => {
     const start = Date.now();
     res.on('finish', () => {
@@ -40,31 +42,21 @@ app.use('/api/auth', authRoutes);
 app.use('/api/inventory', inventoryRoutes);
 
 // Static files in production
-if (process.env.NODE_ENV !== 'development') {
-    const distPath = path.join(__dirname, '../dist');
-    app.use(express.static(distPath));
-    
-    // Catch-all route to serve the SPA
-    app.use((req, res) => {
-        if (!req.path.startsWith('/api')) {
-            res.sendFile(path.join(distPath, 'index.html'));
-        }
-    });
-}
+const distPath = path.join(__dirname, '../dist');
+app.use(express.static(distPath));
 
-// Database Connection
-if (process.env.MONGODB_URI) {
-    console.log('Attempting to connect to MongoDB...');
-    mongoose.connect(process.env.MONGODB_URI)
-        .then(() => console.log('✅ Connected to MongoDB'))
-        .catch((err) => console.error('❌ MongoDB connection error:', err));
-} else {
-    console.warn('⚠️ MONGODB_URI is not defined. Database features will not work.');
-}
+// Catch-all route to serve the SPA
+app.use((req, res) => {
+    if (!req.path.startsWith('/api')) {
+        res.sendFile(path.join(distPath, 'index.html'));
+    } else {
+        res.status(404).json({ message: 'API Route Not Found' });
+    }
+});
 
 // Start Server
-app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 Server running on http://0.0.0.0:${PORT}`);
 });
 
 // Global Error Handlers

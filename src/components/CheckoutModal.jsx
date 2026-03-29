@@ -57,7 +57,7 @@ const CheckoutModal = ({ isOpen, onClose }) => {
             clearCart();
             onClose();
 
-            navigate(`/order/${data._id}`);
+            navigate(`/order/${data.id}`);
 
         } catch (error) {
             console.error('Checkout error:', error);

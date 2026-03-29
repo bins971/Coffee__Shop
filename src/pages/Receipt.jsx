@@ -55,7 +55,7 @@ const Receipt = () => {
                     <div className="receipt-details">
                         <div className="detail-row">
                             <span>Order ID:</span>
-                            <span className="mono">{order._id.slice(-6).toUpperCase()}</span>
+                            <span className="mono">#{String(order.id).padStart(6, '0')}</span>
                         </div>
                         <div className="detail-row">
                             <span>Date:</span>

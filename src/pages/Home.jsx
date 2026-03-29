@@ -54,7 +54,7 @@ const Home = () => {
 
                     <div className="products-grid">
                         {bestsellers.map((product) => (
-                            <div key={product._id} className="product-card">
+                            <div key={product.id} className="product-card">
                                 <div
                                     className="product-image-placeholder"
                                     style={{ backgroundImage: `url(${product.image})`, backgroundColor: 'transparent' }}
